@@ -13,14 +13,24 @@ class _MapviewerState extends ConsumerState<Mapviewer> {
   MapboxMap? _mapboxMap;
   @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final sheetHeight = screenHeight * 0.44; 
     return Scaffold(
       body: Stack(
         children: [
           MapWidget(
             key: const ValueKey('mapWidget'),
             styleUri: 'mapbox://styles/daniel945/cmwlwvfhs00dj01s3hker75ia',
-            onMapCreated: (MapboxMap controller) {
+            onMapCreated: (MapboxMap controller) async {
               _mapboxMap = controller;
+              await controller.logo.updateSettings(
+                LogoSettings(
+                  enabled: true,
+                  position: OrnamentPosition.BOTTOM_LEFT,
+                  marginLeft: 16,
+                  marginBottom: sheetHeight,
+                ),
+              );
               _moverCameraInitial();
             },
           ),
@@ -38,7 +48,7 @@ class _MapviewerState extends ConsumerState<Mapviewer> {
         zoom: 20.0,
         pitch: 0,
         bearing: 0,
-      )
+      ),
     );
   }
 }
