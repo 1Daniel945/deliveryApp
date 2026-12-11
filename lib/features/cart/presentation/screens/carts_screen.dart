@@ -35,14 +35,13 @@ class CartsScreen extends ConsumerWidget {
       body: SingleChildScrollView(
         child: Column(
           mainAxisSize: .max,
-          mainAxisAlignment: .center,
           children: [
             Container(
               margin: EdgeInsets.all(10),
               padding: EdgeInsets.all(10),
               decoration: BoxDecoration(
                 borderRadius: .circular(12),
-                border: Border.all(color: Color(0xFF2B2A2D)),
+                border: Border.all(color: AppColors.border),
                 color: Color(0xFF1B1A1D),
               ),
               child: Row(
@@ -78,6 +77,7 @@ class CartsScreen extends ConsumerWidget {
                 ],
               ),
               child: Column(
+                crossAxisAlignment: .start,
                 children: [
                   Row(
                     mainAxisAlignment: .start,
@@ -141,6 +141,15 @@ class CartsScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 8,),
+                  Text(
+                    '• Listo para ordenar',
+                    style: TextStyle(
+                      color: Colors.green,
+                      fontWeight: .bold,
+                    ),
+                    textAlign: .start,
+                  ),
                   const SizedBox(
                     height: 8,
                   ),
@@ -151,7 +160,7 @@ class CartsScreen extends ConsumerWidget {
                     mainAxisAlignment: .spaceBetween,
                     children: [
                       Text(
-                        'Subtotal', 
+                        'N productos • Subtotal', 
                         style: TextStyle(
                           fontSize: 16, 
                           fontWeight: .bold,
@@ -177,14 +186,32 @@ class CartsScreen extends ConsumerWidget {
                     }
                   ),
                   const SizedBox(height: 8,),
-                  ButtonWidget1(
-                    title: 'Ver restaurante', 
-                    icon: Icon(Icons.shopping_cart_outlined), 
-                    color: Colors.white70, 
-                    colorIcon: Colors.black, 
-                    onTap: () {
-                      
-                    }
+                  IconButton(
+                    highlightColor: const Color(0xFFFFE082),
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStatePropertyAll(Color(0xFF262930),),
+                      iconColor: WidgetStatePropertyAll(Colors.white70,),
+                      shape: WidgetStatePropertyAll(ContinuousRectangleBorder(borderRadius: .circular(12))),
+                      padding: WidgetStatePropertyAll(.all(15)),
+                    ),
+                    onPressed: () {
+
+                    },
+                    icon: Row(
+                      spacing: 4,
+                      mainAxisAlignment: .center,
+                      children: [
+                        Icon(Icons.arrow_back),
+                        Text(
+                          'Ver restaurante',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 16,
+                            fontWeight: .bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
