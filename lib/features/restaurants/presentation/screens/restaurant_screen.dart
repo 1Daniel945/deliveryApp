@@ -7,6 +7,7 @@ import 'package:flutter_application_1/features/restaurants/domain/entities/menu_
 import 'package:flutter_application_1/features/restaurants/presentation/providers/menu_provider.dart';
 import 'package:flutter_application_1/features/restaurants/presentation/providers/restaurant_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class RestaurantScreen extends ConsumerWidget {
@@ -501,11 +502,28 @@ class ExpandedProduct extends StatefulWidget {
 }
 
 class _ExpandedProductState extends State<ExpandedProduct> {
-  int quantity = 1;
-  int get basePrice {
-    final double pesos = double.tryParse(widget.productPrice) ?? 0.0;
-    return (pesos.round() * 100) * quantity;
+  
+  final Set<int> selectedExtrasIndex = {};
+  final Set<int> selectedIngredientsIndex = {};
+
+  final specialInstructionController = TextEditingController();
+
+  @override
+  void dispose() {
+    super.dispose();
+    specialInstructionController.dispose();
   }
+
+  int quantity = 1;
+  int get price {
+    final double total = double.tryParse(widget.productPrice) ?? 0.0;
+    double ans = 0;
+    for(int extras in selectedExtrasIndex) {
+      ans += widget.extras[extras].extraPrice;
+    }
+    return (((total * 100).toInt() + ans.toInt())) * quantity;
+  }
+
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
@@ -638,16 +656,29 @@ class _ExpandedProductState extends State<ExpandedProduct> {
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: widget.ingredients.length,
                     itemBuilder: (context, index) {
-                      return CheckboxListTile(
-                        title: Text(
-                          widget.ingredients[index],
-                          style: const TextStyle(color: Colors.white),
+                      bool isSelected = selectedIngredientsIndex.contains(index);
+                      return Material(
+                        color: Colors.transparent,
+                        child: CheckboxListTile(
+                          title: Text(
+                            widget.ingredients[index],
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                          checkColor: Colors.black,
+                          fillColor: WidgetStateProperty.all(Colors.amberAccent),
+                          checkboxShape: RoundedRectangleBorder(borderRadius: .circular(5)),
+                          value: isSelected,
+                          onChanged: (value) {
+                            setState(() {
+                              if(value ?? false) {
+                                selectedIngredientsIndex.add(index);
+                              }
+                              else {
+                                selectedIngredientsIndex.remove(index);
+                              }
+                            });
+                          },
                         ),
-                        checkColor: Colors.black,
-                        fillColor: WidgetStateProperty.all(Colors.amberAccent),
-                        checkboxShape: CircleBorder(),
-                        value: false,
-                        onChanged: null,
                       );
                     },
                   ),
@@ -677,31 +708,51 @@ class _ExpandedProductState extends State<ExpandedProduct> {
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: widget.extras.length,
                     itemBuilder: (context, index) {
-                      return CheckboxListTile(
-                        title: Row(
-                          children: [
-                            Text(
-                              widget.extras[index].extraName, 
-                              style: TextStyle(color: Colors.white),
-                            ),
-                            Spacer(),
-                            Text(
-                              '+\$${(widget.extras[index].extraPrice / 100).toStringAsFixed(2)} MXN',
-                              style: TextStyle(color: Colors.white70),
-                            ),
-                          ],
+                      bool isSelected = selectedExtrasIndex.contains(index);
+                      return Material(
+                        color: Colors.transparent,
+                        child: CheckboxListTile(
+                          title: Row(
+                            spacing: 16,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  widget.extras[index].extraName, 
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    overflow: .ellipsis,
+                                  ),
+                                  maxLines: 2,
+                                ),
+                              ),
+                              Text(
+                                '+\$${(widget.extras[index].extraPrice / 100).toStringAsFixed(2)} MXN',
+                                style: TextStyle(color: Colors.white70),
+                              ),
+                            ],
+                          ),
+                          checkColor: Colors.black,
+                          fillColor: WidgetStateProperty.all(Colors.amberAccent),
+                          checkboxShape: RoundedRectangleBorder(borderRadius: .circular(5)),
+                          value: isSelected,
+                          onChanged: (value) {
+                            setState(() {
+                              if(value ?? false) {
+                                selectedExtrasIndex.add(index);
+                              }
+                              else {
+                                selectedExtrasIndex.remove(index);
+                              }
+                            });
+                          },
                         ),
-                        checkColor: Colors.black,
-                        fillColor: WidgetStateProperty.all(Colors.amberAccent),
-                        checkboxShape: BeveledRectangleBorder(),
-                        value: true,
-                        onChanged: null,
                       );
                     },
                   ),
                   const SizedBox(height: 10,),
                   TextField(
                     maxLines: 5,
+                    controller: specialInstructionController,
                     decoration: InputDecoration(
                       hintText: 'Instrucciones especiales',
                       hintStyle: TextStyle(
@@ -771,10 +822,52 @@ class _ExpandedProductState extends State<ExpandedProduct> {
                               padding: WidgetStatePropertyAll(.all(15)),
                             ),
                             onPressed: () {
-                              
+                              final messenger = ScaffoldMessenger.of(context);
+                              final router = GoRouter.of(context);
+                              context.pop();
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      border: .all(color: AppColors.border),
+                                      borderRadius: .circular(12),
+                                      color: Color(0xFF242526),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: .spaceBetween,
+                                      children: [
+                                        Icon(Icons.check_rounded, color: Colors.green,),
+                                        Text(
+                                          'Producto agregado al carrito',
+                                          style:  const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                        GestureDetector(
+                                          onTap: () {
+                                            messenger.hideCurrentSnackBar();
+                                            router.push('/carts');
+                                          },
+                                          child: Text(
+                                            'Ver carrito',
+                                            style: TextStyle(
+                                              color: AppColors.primary,
+                                              fontWeight: .bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  backgroundColor: Colors.transparent,
+                                  elevation: 0,
+                                )
+                              );
                             },                                                                     
                             icon: Text(
-                              'Agregar \$${(basePrice / 100).toStringAsFixed(2)} MXN',
+                              'Agregar \$${(price / 100).toStringAsFixed(2)} MXN',
                               style: TextStyle(
                                 color: Colors.black,
                                 fontSize: 14,
@@ -816,17 +909,7 @@ class _CategoryHeaderDelegate extends SliverPersistentHeaderDelegate {
         itemCount: categories.length,
         itemBuilder: (context, index) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
-          child: /*TextButton(
-            onPressed: (){}, 
-            child: Text(
-              categories[index].categoryName,
-              style: TextStyle(
-                fontSize: 16,
-                color: AppColors.textThird,
-              ),
-            ),
-          ),*/
-          GestureDetector(
+          child: GestureDetector(
             onTap: () {
               //Actualizar donde se coloca el scroll del boton de una categoria 
             },

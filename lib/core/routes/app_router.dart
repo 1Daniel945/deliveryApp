@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/features/cart/presentation/screens/carts_screen.dart';
 import 'package:flutter_application_1/features/configuration/screens/configuration_screen.dart';
 import 'package:flutter_application_1/features/maps/presentation/screens/add_locations.dart';
 import 'package:flutter_application_1/features/payments/screens/payment_method.dart';
@@ -47,6 +48,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/favorite',
         builder: (context, state) => const FavoritesScreen(),
+      ),
+      GoRoute(
+        path: '/carts',
+        builder: (context, state) => const CartsScreen(),
       ),
       GoRoute(
         path: '/profile',
